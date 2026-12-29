@@ -1,4 +1,4 @@
-# Einmalige Hilfe beim ersten Hochladen: entpackt projekt.zip und löscht es danach.
+# Hilfe zum Hochladen über den Browser: entpackt projekt.zip und löscht es danach.
 name: Entpacken
 on: workflow_dispatch
 permissions:
@@ -15,5 +15,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git commit -m "Nachtfalk Client 1.0.0"
+          git commit -m "Nachtfalk Client $(node -p "require('./launcher/package.json').version")"
           git push

@@ -1,4 +1,5 @@
-# Baut die Pakete für Windows, Linux und macOS, startet jedes einmal und veröffentlicht sie als GitHub-Release.
+# Baut die Pakete für Windows und Linux, startet jedes einmal und veröffentlicht sie als GitHub-Release.
+# macOS läuft getrennt und kommt nachträglich dazu, weil Mac-Rechner bei GitHub oft lange belegt sind.
 # Auslösen: Reiter "Actions" > "Release" > "Run workflow". Die Version kommt aus launcher/package.json.
 name: Release
 on:
@@ -19,9 +20,6 @@ jobs:
           - os: ubuntu-latest
             script: dist:linux
             program: launcher/release/linux-unpacked/nachtfalk-client
-          - os: macos-latest
-            script: dist:mac
-            program: launcher/release/mac-arm64/Nachtfalk Client.app/Contents/MacOS/Nachtfalk Client
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
@@ -54,15 +52,26 @@ jobs:
           # Der Linux-Server hat keinen Bildschirm; die Sandbox braucht dort Rechte, die nur eine Installation vergibt.
           if ($IsLinux) { xvfb-run -a node launcher/scripts/smoke.mjs $env:PROGRAM --no-sandbox } else { node launcher/scripts/smoke.mjs $env:PROGRAM }
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Echtes Update prüfen
+        if: runner.os == 'Windows'
+        working-directory: launcher
+        run: |
+          # Eine Zweitfassung mit hoher Versionsnummer spielt die neue Version. Sie wird nicht veröffentlicht.
+          npx electron-builder --win --publish never "-c.extraMetadata.version=99.0.0" "-c.directories.output=release-update"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          node scripts/update-test.mjs "release/Nachtfalk-Client-Setup-$version.exe" release-update 99.0.0
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.os }}
           if-no-files-found: error
           path: |
             launcher/release/*.exe
+            launcher/release/*.exe.blockmap
+            launcher/release/latest*.yml
             launcher/release/*.AppImage
             launcher/release/*.tar.gz
-            launcher/release/*.dmg
 
   release:
     needs: build
@@ -84,7 +93,57 @@ jobs:
           if (-not $entry) { throw "In website/versions.json fehlt ein Eintrag für $version." }
           $files = Get-ChildItem pakete -File
           $lines = @($entry.changes | ForEach-Object { "- $_" }) + @('', '**SHA-256**', '')
-          $lines += $files | ForEach-Object { "- $($_.Name): ``$((Get-FileHash $_ -Algorithm SHA256).Hash.ToLower())``" }
+          $lines += $files | Where-Object Name -notmatch '\.(yml|blockmap)$' | ForEach-Object { "- $($_.Name): ``$((Get-FileHash $_ -Algorithm SHA256).Hash.ToLower())``" }
           $lines | Set-Content notes.md
           gh release create "v$version" $files.FullName --target $env:GITHUB_SHA --title "Nachtfalk Client $version" --notes-file notes.md
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+
+  mac:
+    needs: release
+    runs-on: macos-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - name: Mod bauen
+        working-directory: mod
+        run: |
+          sh ./gradlew --console=plain installToLauncher
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Repository für den Update-Hinweis eintragen
+        run: |
+          $config = Get-Content launcher/app.config.json -Raw | ConvertFrom-Json
+          if (-not $config.githubRepo) { $config.githubRepo = $env:GITHUB_REPOSITORY }
+          $config | ConvertTo-Json | Set-Content launcher/app.config.json
+      - run: npm run dist:mac
+      - name: Gepacktes Programm starten
+        env:
+          PROGRAM: launcher/release/mac-arm64/Nachtfalk Client.app/Contents/MacOS/Nachtfalk Client
+        run: |
+          node launcher/scripts/smoke.mjs $env:PROGRAM
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Zum Release hinzufügen
+        run: |
+          $version = (Get-Content launcher/package.json -Raw | ConvertFrom-Json).version
+          $files = Get-ChildItem launcher/release/*.dmg
+          if (-not $files) { throw 'Kein DMG gefunden.' }
+          gh release upload "v$version" $files.FullName --clobber
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $lines = @(gh release view "v$version" --json body --jq .body)
+          $lines += $files | ForEach-Object { "- $($_.Name): ``$((Get-FileHash $_ -Algorithm SHA256).Hash.ToLower())``" }
+          $lines | Set-Content notes.md
+          gh release edit "v$version" --notes-file notes.md
           if ($LASTEXITCODE) { exit $LASTEXITCODE }

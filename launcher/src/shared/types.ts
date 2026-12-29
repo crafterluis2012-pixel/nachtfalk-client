@@ -178,7 +178,8 @@ export interface Creator {
   color: string;
   avatarUrl: string;
   links: { label: string; url: string }[];
-  supporters: number;
+  /** Fehlt, wenn die Liste ohne Creator-Server von der Website kommt. */
+  supporters?: number;
 }
 export interface CreatorState { code?: string; creator?: Creator }
 export type CreatorResult = { valid: true; creator: Creator } | { valid: false; reason: string };
@@ -189,8 +190,10 @@ export interface AppInfo {
   officialLauncher: boolean;
   dataDir: string;
   totalMemoryMb: number;
-  latestVersion?: { version: string; url: string };
 }
+
+/** automatic: Der Launcher installiert selbst. Sonst öffnet der Knopf die Download-Seite. */
+export interface UpdateState { status: 'none' | 'available' | 'downloading' | 'restarting'; version?: string; automatic?: boolean; url?: string; progress?: number }
 
 export interface Notice { kind: 'info' | 'success' | 'error'; title: string; text?: string }
 
@@ -206,11 +209,14 @@ export interface Events {
   'soundboard:stop': null;
   'notice': Notice;
   'navigate': string;
+  'update:state': UpdateState;
 }
 
 /** Aufrufe der Oberfläche. Jeder Schlüssel ist ein IPC-Kanal mit fester Signatur. */
 export interface Api {
   'app:info': () => AppInfo;
+  'update:state': () => UpdateState;
+  'update:install': () => void;
   'app:openExternal': (url: string) => void;
   'app:openFolder': (what: 'data' | 'profile', profileId?: string) => void;
   'app:pickImage': (slot: 'background' | 'logo') => string | null;

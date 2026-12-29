@@ -32,6 +32,14 @@ Für eine öffentliche Version heißt das: Lass `spotifyClientId` leer. Wer Spot
 
 ## Creator-Codes
 
+Ohne eigenen Server gelten die Codes aus `website/creators.json`. Sie lassen sich einlösen, werden aber nicht gezählt, und ein Symbol wie der Smiley ist dann nur auf dem eigenen Bildschirm zu sehen. Damit andere Nachtfalk-Spieler es auch sehen, brauchst du den Server unten: Nur er weiß, welcher Spieler welchen Code nutzt.
+
+Der Server speichert dafür die Minecraft-Spieler-ID zusammen mit dem Code. Außerdem fragt jeder Client alle zehn Sekunden mit den IDs der Mitspieler nach. Erwähne das in deiner Datenschutzerklärung.
+
+Hast du einen eigenen Server, zählen nur noch die Codes dort. Lege SMILEY im Admin-Bereich also noch einmal an, mit der Bild-Adresse aus `website/creators.json`.
+
+**Neues Symbol neben dem Namen:** Bild (64 × 64, durchsichtiger Hintergrund) nach `mod/src/client/resources/assets/nachtfalk/textures/font` legen, in `font/badges.json` ein weiteres Zeichen eintragen und den Code in `Badges.java` ergänzen. Danach muss eine neue Version erscheinen.
+
 ### Auf deinem Rechner
 
 ```powershell
@@ -44,7 +52,7 @@ Der Befehl zeigt einmalig deinen Admin-Schlüssel. Bewahre ihn sicher auf, zum B
 npm.cmd run backend
 ```
 
-Öffne [http://127.0.0.1:8787/admin](http://127.0.0.1:8787/admin), melde dich mit dem Schlüssel an und lege Creator an. Der Launcher nutzt diese Adresse schon als Vorgabe.
+Öffne [http://127.0.0.1:8787/admin](http://127.0.0.1:8787/admin), melde dich mit dem Schlüssel an und lege Creator an. Trage dann im Launcher unter „Optionen“ > „Account“ als „Creator-Server“ `http://127.0.0.1:8787` ein.
 
 Schlüssel verloren? Diese Zeile erzeugt einen neuen, die Creator bleiben erhalten:
 

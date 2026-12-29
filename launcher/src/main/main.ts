@@ -2,7 +2,7 @@ import { app, BrowserWindow, dialog, globalShortcut, ipcMain, net, Notification,
 import { copyFileSync, existsSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
 import { extname, join, normalize, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import type { Api, AppInfo, Events, Notice, Profile } from '../shared/types';
+import type { Api, Events, Notice, Profile } from '../shared/types';
 import { Accounts, type SecretBox } from './accounts';
 import { isWebUrl } from './address';
 import { Bridge } from './bridge';
@@ -11,10 +11,10 @@ import { ProfileStore, SettingsStore, totalMemoryMb } from './config';
 import * as content from './content';
 import { Creators } from './creators';
 import { Game, officialProfileFiles, openOfficialLauncher } from './game';
-import { getJson } from './net';
 import { Sounds, SOUND_TYPES } from './sounds';
 import { Spotify } from './spotify';
 import { dataPath, instanceDir, readJson, setDataRoot } from './store';
+import { Updates } from './updates';
 import { latestRelease, listVersions } from './versions';
 
 protocol.registerSchemesAsPrivileged([{ scheme: 'nf', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true, stream: true } }]);
@@ -29,14 +29,14 @@ else void app.whenReady().then(main).catch((error: unknown) => {
   app.exit(1);
 });
 
-interface AppConfig { microsoftClientId: string; spotifyClientId: string; backendUrl: string; githubRepo: string }
+interface AppConfig { microsoftClientId: string; spotifyClientId: string; backendUrl: string; creatorList: string; githubRepo: string }
 
 async function main(): Promise<void> {
   setDataRoot(app.getPath('userData'));
   app.setAppUserModelId('de.nachtfalk.client');
   const base = app.isPackaged ? process.resourcesPath : app.getAppPath();
   const resources = join(base, app.isPackaged ? 'app-resources' : 'resources');
-  const appConfig: AppConfig = { microsoftClientId: '', spotifyClientId: '', backendUrl: '', githubRepo: '', ...readJson<Partial<AppConfig>>(join(base, 'app.config.json'), {}) };
+  const appConfig: AppConfig = { microsoftClientId: '', spotifyClientId: '', backendUrl: '', creatorList: '', githubRepo: '', ...readJson<Partial<AppConfig>>(join(base, 'app.config.json'), {}) };
 
   const settings = new SettingsStore();
   const profiles = new ProfileStore();
@@ -76,7 +76,7 @@ async function main(): Promise<void> {
   const accounts = new Accounts(box, microsoftId, openExternal);
   const spotify = new Spotify(box, spotifyId, openExternal, (s) => send('spotify:state', s),
     (t) => notify({ kind: 'info', title: t.title, text: t.artist }, 'spotify'));
-  const creators = new Creators(() => settings.value.backendUrl || appConfig.backendUrl);
+  const creators = new Creators(() => settings.value.backendUrl || appConfig.backendUrl, () => appConfig.creatorList);
   const browser = new Browser(window, () => settings.value.browser, (s) => send('browser:state', s), (n) => notify(n, 'downloads'));
 
   const playSound = (id: string): boolean => { if (!sounds.find(id)) return false; send('soundboard:play', id); return true; };
@@ -102,6 +102,7 @@ async function main(): Promise<void> {
     playSound,
     stopSounds: () => send('soundboard:stop', null),
     spotify: (action) => spotify.control(action),
+    badges: (self, players) => creators.badges(self, players),
     openBrowser: () => {
       // Windows lässt ein Programm im Hintergrund sein Fenster nicht einfach nach vorn holen; so liegt es trotzdem über dem Spiel.
       window.setAlwaysOnTop(true);
@@ -178,21 +179,16 @@ async function main(): Promise<void> {
     return profiles.require(id);
   };
 
-  let latest: AppInfo['latestVersion'];
-  if (/^[\w.-]+\/[\w.-]+$/.test(appConfig.githubRepo)) {
-    void getJson<{ tag_name: string; html_url: string }>(`https://api.github.com/repos/${appConfig.githubRepo}/releases/latest`)
-      .then((r) => {
-        const version = r.tag_name.replace(/^v/, '');
-        if (version.localeCompare(app.getVersion(), undefined, { numeric: true }) > 0) {
-          latest = { version, url: r.html_url };
-          notify({ kind: 'info', title: `Version ${version} ist da`, text: 'Den Download findest du auf der Startseite.' });
-        }
-      }).catch(() => undefined);
-  }
-
+  const updates = new Updates({
+    repo: appConfig.githubRepo, busy: () => game.state.status !== 'idle', openExternal,
+    onState: (state) => send('update:state', state),
+    onFound: (version) => notify({ kind: 'info', title: `Version ${version} ist da`, text: 'Klicke oben auf „Update“.' }),
+  });
+  handle('update:state', () => updates.state);
+  handle('update:install', () => updates.install());
   handle('app:info', () => ({
     version: app.getVersion(), microsoftConfigured: !!microsoftId(), officialLauncher: officialProfileFiles().length > 0,
-    dataDir: app.getPath('userData'), totalMemoryMb: totalMemoryMb(), latestVersion: latest,
+    dataDir: app.getPath('userData'), totalMemoryMb: totalMemoryMb(),
   }));
   handle('app:openExternal', openExternal);
   handle('app:openFolder', async (what, id) => {
@@ -335,6 +331,7 @@ async function main(): Promise<void> {
   registerHotkeys();
   spotify.start();
   await window.loadURL('nf://app/index.html');
+  updates.start();
 }
 
 function readdirSafe(dir: string): string[] { try { return readdirSync(dir); } catch { return []; } }

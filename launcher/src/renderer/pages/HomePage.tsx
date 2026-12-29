@@ -75,7 +75,6 @@ export function HomePage(): ReactNode {
         <img src={settings.design.logoImage ? `nf://image/${settings.design.logoImage}` : logo} alt="" />
         <h1>Nachtfalk</h1>
       </div>
-      {info.latestVersion && <button type="button" className="update" onClick={() => void attempt(call('app:openExternal', info.latestVersion!.url))}>Version {info.latestVersion.version} herunterladen</button>}
       <div className="launch">
         <label className="profile-pick">
           <span className="swatch" style={{ background: activeProfile.color }} />

@@ -1,5 +1,14 @@
 [
   {
+    "version": "1.1.0",
+    "minecraft": "Ingame-Mod für 26.4.1, Launcher für alle Versionen von Mojang",
+    "changes": [
+      "Creator-Code SMILEY: Ein blauer Smiley steht neben deinem Namen",
+      "Update-Knopf im Launcher: Neue Versionen installierst du mit einem Klick",
+      "Creator-Codes funktionieren auch ohne eigenen Server"
+    ]
+  },
+  {
     "version": "1.0.0",
     "minecraft": "Ingame-Mod für 26.4.1, Launcher für alle Versionen von Mojang",
     "changes": [

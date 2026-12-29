@@ -68,6 +68,7 @@ public final class NachtfalkClient implements ClientModInitializer {
 	}
 
 	private void tick(Minecraft client) {
+		Badges.tick(client);
 		// Nur den echten Titelbildschirm ersetzen, keine abgeleiteten Bildschirme anderer Mods.
 		if (config.customMenu && !vanillaTitle && client.gui.screen() != null && client.gui.screen().getClass() == TitleScreen.class) {
 			client.gui.setScreen(new MainMenuScreen());

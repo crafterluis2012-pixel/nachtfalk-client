@@ -4,9 +4,9 @@ import '@fontsource/barlow/600.css';
 import '@fontsource/barlow-condensed/600.css';
 import '@fontsource/barlow-condensed/700.css';
 import './styles.css';
-import { Component, useEffect, type ReactNode } from 'react';
+import { Component, useEffect, useState, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { AudioLines, Blocks, Globe, House, Layers, Minus, Music2, Settings as Gear, Square, Users, X } from 'lucide-react';
+import { AudioLines, Blocks, Download, Globe, House, Layers, Minus, Music2, Settings as Gear, Square, Users, X } from 'lucide-react';
 import logo from './logo.svg';
 import { BrowserPage } from './pages/BrowserPage';
 import { CreatorsPage } from './pages/CreatorsPage';
@@ -16,7 +16,8 @@ import { ProfilesPage } from './pages/ProfilesPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { SoundboardPage } from './pages/SoundboardPage';
 import { SpotifyPage } from './pages/SpotifyPage';
-import { call, StoreProvider, useStore, type Page } from './state';
+import type { UpdateState } from '../shared/types';
+import { call, listen, StoreProvider, useStore, type Page } from './state';
 import { Backdrop } from './ui/Backdrop';
 import { IconButton } from './ui/controls';
 import { Face } from './ui/Skin';
@@ -36,9 +37,20 @@ const PAGES: Record<Page, () => ReactNode> = {
   spotify: SpotifyPage, browser: BrowserPage, creators: CreatorsPage, settings: SettingsPage,
 };
 
-function TitleBar(): ReactNode {
+/** Erscheint in der Titelleiste, sobald es eine neue Version gibt. */
+function UpdateButton(): ReactNode {
+  const { attempt } = useStore();
+  const [update, setUpdate] = useState<UpdateState>({ status: 'none' });
+  useEffect(() => { void call('update:state').then(setUpdate); return listen('update:state', setUpdate); }, []);
+  if (update.status === 'none') return null;
+  if (update.status !== 'available') return <span className="update-progress" role="status">{update.status === 'restarting' ? 'Launcher startet neu …' : `Update wird geladen: ${Math.floor((update.progress ?? 0) * 100)} %`}</span>;
+  return <button type="button" className="update-button" onClick={() => void attempt(call('update:install'))}><Download size={14} />Update auf {update.version}</button>;
+}
+
+function TitleBar({ children }: { children?: ReactNode }): ReactNode {
   return <header className="titlebar">
     <span className="titlebar-name">Nachtfalk Client</span>
+    {children}
     <div className="window-buttons">
       <IconButton label="Minimieren" onClick={() => void call('window:control', 'minimize')}><Minus size={16} /></IconButton>
       <IconButton label="Maximieren" onClick={() => void call('window:control', 'maximize')}><Square size={13} /></IconButton>
@@ -95,7 +107,7 @@ function App(): ReactNode {
       </div>
     </nav>
     <div className="stage">
-      <TitleBar />
+      <TitleBar><UpdateButton /></TitleBar>
       <main key={page} className="page"><Current /></main>
     </div>
     {page !== 'browser' && <Toasts />}

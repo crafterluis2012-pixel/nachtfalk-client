@@ -2,6 +2,7 @@ package de.nachtfalk.test;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.sun.net.httpserver.HttpServer;
+import de.nachtfalk.client.Badges;
 import de.nachtfalk.client.HudElementType;
 import de.nachtfalk.client.HudScreen;
 import de.nachtfalk.client.MainMenuScreen;
@@ -14,11 +15,13 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.UUID;
 import java.util.concurrent.CopyOnWriteArrayList;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.CameraType;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.screens.ChatScreen;
 
@@ -27,6 +30,8 @@ public final class NachtfalkGameTest implements FabricClientGameTest {
 	private static final String STATE = """
 		{"track":{"title":"Testlied","artist":"Testband","playing":true},"canControl":true,
 		"sounds":[{"id":"gong","name":"Gong","category":"Spiel"},{"id":"sieg","name":"Sieg","category":"Spiel"}]}""";
+
+	private static final UUID OTHER = UUID.fromString("00000001-0000-0002-0000-000300000004");
 
 	private final List<String> calls = new CopyOnWriteArrayList<>();
 
@@ -70,7 +75,23 @@ public final class NachtfalkGameTest implements FabricClientGameTest {
 			context.getInput().pressKey(InputConstants.KEY_ESCAPE);
 			context.waitFor(client -> client.gui.screen() == null);
 			toolbar(context);
+			badge(context, world);
 		}
+	}
+
+	/** Eine Spielfigur mit Namen steht für einen anderen Spieler, der den Code SMILEY nutzt. */
+	private void badge(ClientGameTestContext context, TestSingleplayerContext world) {
+		world.getServer().runCommand("summon minecraft:mannequin ~ ~ ~4 {UUID:[I;1,2,3,4],CustomName:\"Mitspieler\",CustomNameVisible:1b,Rotation:[180f,0f]}");
+		world.getServer().runCommand("tp @p ~ ~ ~ 0 0");
+		context.waitFor(client -> "SMILEY".equals(Badges.codeOf(OTHER)), 300);
+		check(calls.contains("POST /badges"), "Die Mod hat nicht nach Symbolen gefragt");
+		context.waitTicks(20);
+		context.takeScreenshot("smiley-mitspieler");
+		world.getServer().runCommand("kill @e[type=minecraft:mannequin]");
+		context.runOnClient(client -> client.options.setCameraType(CameraType.THIRD_PERSON_FRONT));
+		context.waitTicks(20);
+		context.takeScreenshot("smiley-selbst");
+		context.runOnClient(client -> client.options.setCameraType(CameraType.FIRST_PERSON));
 	}
 
 	/** Die Taste liegt auf deutschen Tastaturen auf dem Ö. */
@@ -164,7 +185,14 @@ public final class NachtfalkGameTest implements FabricClientGameTest {
 				boolean allowed = "Bearer test".equals(exchange.getRequestHeaders().getFirst("Authorization"));
 				String route = exchange.getRequestMethod() + " " + exchange.getRequestURI();
 				if (allowed) calls.add(route);
-				byte[] body = (route.equals("GET /state") ? STATE : "{\"ok\":true}").getBytes(StandardCharsets.UTF_8);
+				String request = new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
+				String answer = "{\"ok\":true}";
+				if (route.equals("GET /state")) answer = STATE;
+				if (route.equals("POST /badges")) {
+					String self = request.replaceAll(".*\"self\":\"([0-9a-f-]{36})\".*", "$1");
+					answer = "{\"badges\":{\"" + self + "\":\"SMILEY\",\"" + OTHER + "\":\"SMILEY\"}}";
+				}
+				byte[] body = answer.getBytes(StandardCharsets.UTF_8);
 				exchange.sendResponseHeaders(allowed ? 200 : 403, body.length);
 				exchange.getResponseBody().write(body);
 				exchange.close();

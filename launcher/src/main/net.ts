@@ -5,7 +5,7 @@ import { dirname } from 'node:path';
 import { Readable, Transform } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 
-export const USER_AGENT = 'nachtfalk-client/1.0.0';
+export const USER_AGENT = 'nachtfalk-client/1.1.0';
 
 export class HttpError extends Error {
   constructor(readonly status: number, readonly body: string, url: string) {

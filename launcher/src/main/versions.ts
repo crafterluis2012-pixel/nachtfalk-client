@@ -326,7 +326,7 @@ export function buildArguments(inst: Installation, profile: Profile, gameDir: st
     assets_index_name: v.assetIndex?.id ?? v.assets ?? 'legacy',
     natives_directory: inst.nativesDir,
     launcher_name: 'nachtfalk',
-    launcher_version: '1.0.0',
+    launcher_version: '1.1.0',
     classpath: inst.classpath.join(delimiter),
     classpath_separator: delimiter,
     library_directory: dataPath('libraries'),

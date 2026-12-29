@@ -10,7 +10,11 @@ import java.net.http.HttpResponse;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
+import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
@@ -31,6 +35,10 @@ public final class LauncherBridge {
 	}
 
 	private record Response(Track track, boolean canControl, List<Sound> sounds) {}
+
+	private record BadgeRequest(UUID self, Collection<UUID> players) {}
+
+	private record BadgeResponse(Map<String, String> badges) {}
 
 	private record Endpoint(int port, String token) {}
 
@@ -69,6 +77,23 @@ public final class LauncherBridge {
 		post("/browser", onError);
 	}
 
+	/** Fragt, welche Spieler einen Creator-Code nutzen. Ohne Launcher gibt es keine Symbole. */
+	void badges(UUID self, Collection<UUID> players, Consumer<Map<UUID, String>> onResult) {
+		worker.execute(() -> {
+			Map<UUID, String> found = new HashMap<>();
+			try {
+				HttpResponse<String> response = send("POST", "/badges", GSON.toJson(new BadgeRequest(self, players)));
+				BadgeResponse data = response.statusCode() == 200 ? GSON.fromJson(response.body(), BadgeResponse.class) : null;
+				if (data != null && data.badges() != null) data.badges().forEach((id, code) -> found.put(UUID.fromString(id), code));
+			} catch (IOException | RuntimeException e) {
+				// Launcher geschlossen oder Antwort unlesbar: dann eben ohne Symbole.
+			} catch (InterruptedException e) {
+				Thread.currentThread().interrupt();
+			}
+			onResult.accept(Map.copyOf(found));
+		});
+	}
+
 	private void refresh() {
 		try {
 			HttpResponse<String> response = send("GET", "/state");
@@ -100,13 +125,17 @@ public final class LauncherBridge {
 	}
 
 	private HttpResponse<String> send(String method, String path) throws IOException, InterruptedException {
+		return send(method, path, null);
+	}
+
+	private HttpResponse<String> send(String method, String path, String body) throws IOException, InterruptedException {
 		// Jedes Mal neu lesen: Nach einem Neustart des Launchers gelten andere Werte.
 		Endpoint endpoint = GSON.fromJson(Files.readString(FILE), Endpoint.class);
 		if (endpoint == null || endpoint.token() == null) throw new IOException("Keine Verbindungsdaten");
 		HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + endpoint.port() + path))
 			.timeout(Duration.ofSeconds(8))
 			.header("Authorization", "Bearer " + endpoint.token())
-			.method(method, HttpRequest.BodyPublishers.noBody())
+			.method(method, body == null ? HttpRequest.BodyPublishers.noBody() : HttpRequest.BodyPublishers.ofString(body))
 			.build();
 		return http.send(request, HttpResponse.BodyHandlers.ofString());
 	}

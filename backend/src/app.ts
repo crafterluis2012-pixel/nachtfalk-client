@@ -21,7 +21,8 @@ interface Row {
 export const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS creators (code TEXT PRIMARY KEY, name TEXT NOT NULL, bio TEXT NOT NULL, color TEXT NOT NULL,
     avatar_url TEXT NOT NULL, links TEXT NOT NULL, active INTEGER NOT NULL, expires_at INTEGER, created_at INTEGER NOT NULL)`,
-  `CREATE TABLE IF NOT EXISTS supports (client_id TEXT PRIMARY KEY, code TEXT NOT NULL REFERENCES creators(code) ON DELETE CASCADE, created_at INTEGER NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS supports (client_id TEXT PRIMARY KEY, code TEXT NOT NULL REFERENCES creators(code) ON DELETE CASCADE, created_at INTEGER NOT NULL, player TEXT)`,
+  'CREATE INDEX IF NOT EXISTS supports_player ON supports(player)',
   'CREATE INDEX IF NOT EXISTS supports_code ON supports(code)',
   'CREATE TABLE IF NOT EXISTS rate (key TEXT PRIMARY KEY, count INTEGER NOT NULL, resets_at INTEGER NOT NULL)',
 ];
@@ -85,6 +86,10 @@ const normalizeCode = (value: unknown): string => {
 };
 const clientId = (value: unknown): string => {
   if (typeof value !== 'string' || !/^[0-9a-f-]{36}$/i.test(value)) throw new Problem(400, 'Ungültige Client-ID.');
+  return value.toLowerCase();
+};
+const playerId = (value: unknown): string => {
+  if (typeof value !== 'string' || !/^[0-9a-f-]{36}$/i.test(value)) throw new Problem(400, 'Ungültige Spieler-ID.');
   return value.toLowerCase();
 };
 const text = (value: unknown, max: number): string => (typeof value === 'string' ? value.trim().slice(0, max) : '');
@@ -158,6 +163,18 @@ async function route(request: Request, ctx: Context): Promise<Response> {
     await limit(ctx, 'redeem', 20);
     await ctx.db.run('DELETE FROM supports WHERE client_id = ?', clientId((await readBody(request))['clientId']));
     return json({ ok: true });
+  }
+
+  // Meldet den eigenen Spieler und fragt, welche anderen einen Code nutzen. Spieler-IDs sind in Minecraft ohnehin öffentlich.
+  if (key === 'POST /api/badges') {
+    await limit(ctx, 'badges', 60);
+    const body = await readBody(request);
+    await ctx.db.run('UPDATE supports SET player = ? WHERE client_id = ?', playerId(body['self']), clientId(body['clientId']));
+    const players = [...new Set((Array.isArray(body['players']) ? body['players'] : []).slice(0, 100).map(playerId))];
+    const rows = !players.length ? [] : await ctx.db.all<{ player: string; code: string }>(
+      `SELECT s.player, s.code FROM supports s JOIN creators c ON c.code = s.code WHERE s.player IN (${players.map(() => '?').join(', ')})
+        AND c.active = 1 AND (c.expires_at IS NULL OR c.expires_at > ${Number(now)}) ORDER BY s.created_at`, ...players);
+    return json({ badges: Object.fromEntries(rows.map((r) => [r.player, r.code])) });
   }
 
   if (path.startsWith('/api/admin/')) {

@@ -10,6 +10,21 @@ export interface BridgeHandlers {
   stopSounds: () => void;
   spotify: (action: 'play' | 'pause' | 'next' | 'previous') => Promise<void>;
   openBrowser: () => void;
+  badges: (self: string, players: string[]) => Promise<Record<string, string>>;
+}
+
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
+
+async function readBody(req: IncomingMessage): Promise<Record<string, unknown>> {
+  const chunks: Buffer[] = [];
+  let size = 0;
+  for await (const chunk of req as AsyncIterable<Buffer>) {
+    size += chunk.length;
+    if (size > 16_000) throw new Error('Anfrage zu groß');
+    chunks.push(chunk);
+  }
+  const value: unknown = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+  return typeof value === 'object' && value !== null ? value as Record<string, unknown> : {};
 }
 
 /**
@@ -49,6 +64,13 @@ export class Bridge {
       if (route === 'GET /state') return reply(200, this.handlers.state());
       if (route === 'POST /sound/stop') { this.handlers.stopSounds(); return reply(200, { ok: true }); }
       if (route === 'POST /browser') { this.handlers.openBrowser(); return reply(200, { ok: true }); }
+      if (route === 'POST /badges') {
+        const body = await readBody(req);
+        const isId = (v: unknown): v is string => typeof v === 'string' && UUID.test(v);
+        if (!isId(body['self'])) return reply(400, { error: 'Ungültige Spieler-ID' });
+        const players = (Array.isArray(body['players']) ? body['players'] as unknown[] : []).filter(isId).slice(0, 100);
+        return reply(200, { badges: await this.handlers.badges(body['self'], players) });
+      }
       const sound = /^POST \/sound\/([\w-]{1,64})$/.exec(route);
       if (sound) return this.handlers.playSound(sound[1]!) ? reply(200, { ok: true }) : reply(404, { error: 'Sound nicht gefunden' });
       const spotify = /^POST \/spotify\/(play|pause|next|previous)$/.exec(route);

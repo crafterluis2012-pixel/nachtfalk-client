@@ -36,7 +36,7 @@ Einen bestimmten Platz in den Suchergebnissen kann niemand garantieren.
 2. Setze die Version in `launcher/package.json` und ergänze den passenden Eintrag in `website/versions.json`.
 3. Hochladen, dann auf GitHub „Actions“ > „Release“ > „Run workflow“.
 
-GitHub baut Mod und Pakete für Windows, Linux und macOS, startet jedes Programm einmal und legt das Release samt Prüfsummen an. Schlägt ein System fehl, wird nichts veröffentlicht. Die Website zeigt den Download danach von selbst. Der Launcher meldet neue Versionen beim Start.
+GitHub baut Mod und Pakete für Windows, Linux und macOS, startet jedes Programm einmal und legt das Release samt Prüfsummen an. Schlägt Windows oder Linux fehl, wird nichts veröffentlicht. macOS kommt nachträglich dazu, sobald GitHub einen freien Mac hat. Die Website zeigt den Download danach von selbst. Installierte Launcher suchen beim Start und alle vier Stunden nach neuen Versionen und zeigen dann oben den Knopf „Update“. Unter Windows und beim AppImage installiert ein Klick die neue Version. Unter macOS und beim Linux-Archiv öffnet er die Download-Seite. Heißt dein GitHub-Projekt anders, passe `publish` in `launcher/package.json` an.
 
 Lokal baust du das Windows-Setup mit `npm.cmd run dist`. Linux- und macOS-Pakete baut GitHub. Der Projektpfad darf dabei keine lange Zufallskennung (UUID) enthalten, sonst bricht der Bau ab. Ein Ordner wie `C:\Projekte\nachtfalk` passt.
 

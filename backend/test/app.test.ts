@@ -52,6 +52,16 @@ test('Code einlösen zählt jeden Client nur einmal', async () => {
   assert.equal((await data(await fetch(`${base}/api/creators`)))[0].supporters, 1);
 });
 
+test('Symbole: nur Spieler mit gültigem Code werden genannt', async () => {
+  const [me, other, stranger, friend] = [randomUUID(), randomUUID(), randomUUID(), randomUUID()];
+  await post('/api/codes/redeem', { code: 'FALKE', clientId: friend });
+  assert.deepEqual(await data(await post('/api/badges', { clientId: friend, self: other, players: [] })), { badges: {} });
+  assert.deepEqual(await data(await post('/api/badges', { clientId: randomUUID(), self: me, players: [other, stranger] })), { badges: { [other]: 'FALKE' } });
+  assert.equal((await post('/api/badges', { clientId: friend, self: 'x', players: [] })).status, 400);
+  await post('/api/codes/release', { clientId: friend });
+  assert.deepEqual(await data(await post('/api/badges', { clientId: randomUUID(), self: me, players: [other] })), { badges: {} });
+});
+
 test('Deaktivierte und abgelaufene Codes sind ungültig und nicht öffentlich', async () => {
   const update = (extra: object): Promise<Response> => post('/api/admin/creators/FALKE', { name: 'Falke', ...extra }, { cookie }, 'PUT');
   assert.equal((await update({ active: false })).status, 200);

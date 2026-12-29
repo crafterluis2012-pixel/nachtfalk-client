@@ -1,7 +1,7 @@
 {
   "name": "nachtfalk",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Nachtfalk Client: Launcher, Ingame-Mod, Creator-Backend und Website",
   "license": "MIT",
   "workspaces": ["launcher", "backend"],

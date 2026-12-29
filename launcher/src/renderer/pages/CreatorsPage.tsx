@@ -55,7 +55,7 @@ export function CreatorsPage(): ReactNode {
     {error ? <Empty title="Creator-Liste nicht verfügbar" text={error}><Button onClick={load}>Erneut versuchen</Button></Empty>
       : !creators ? <p className="hint"><span className="spinner" /> Wird geladen</p>
         : creators.length ? <div className="creators">{creators.map((c) => <button type="button" key={c.code} className="creator" style={{ '--tint': c.color } as React.CSSProperties} onClick={() => setProfile(c)}>
-          <Avatar creator={c} size={56} /><b>{c.name}</b><small>{c.supporters === 1 ? '1 Unterstützer' : `${c.supporters} Unterstützer`}</small></button>)}</div>
+          <Avatar creator={c} size={56} /><b>{c.name}</b><small>{c.supporters === undefined ? `Code ${c.code}` : c.supporters === 1 ? '1 Unterstützer' : `${c.supporters} Unterstützer`}</small></button>)}</div>
           : <Empty title="Noch keine Creator" text="Sobald im Admin-Bereich Creator angelegt sind, erscheinen sie hier." />}
     {profile && <Dialog title={profile.name} onClose={() => setProfile(null)} actions={<><Button variant="ghost" onClick={() => setProfile(null)}>Schließen</Button>
       <Button variant="primary" disabled={state.code === profile.code} onClick={() => { void redeem(profile.code); setProfile(null); }}>{state.code === profile.code ? 'Wird unterstützt' : `Code ${profile.code} nutzen`}</Button></>}>

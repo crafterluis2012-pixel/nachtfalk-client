@@ -1,0 +1,13 @@
+{
+	"providers": [
+		{
+			"type": "bitmap",
+			"file": "nachtfalk:font/smiley.png",
+			"height": 10,
+			"ascent": 9,
+			"chars": [
+				"\uE000"
+			]
+		}
+	]
+}

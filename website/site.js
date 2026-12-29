@@ -112,12 +112,15 @@ async function setupReleases() {
 
 async function setupCreators() {
   const list = $('[data-creators]');
-  if (!list || !/^https?:\/\//.test(config.backendUrl ?? '')) return;
+  if (!list) return;
+  // Ohne eigenen Creator-Server gilt die feste Liste neben dieser Seite.
+  const source = /^https?:\/\//.test(config.backendUrl ?? '') ? `${config.backendUrl.replace(/\/+$/, '')}/api/creators` : 'creators.json';
   try {
-    const creators = await getJson(`${config.backendUrl.replace(/\/+$/, '')}/api/creators`);
+    const creators = await getJson(source);
     if (!creators.length) return;
     list.replaceChildren(...creators.map((c) => {
       const item = el('li', {}, el('h3', { textContent: c.name }), el('p', {}, 'Code: ', el('code', { textContent: c.code })));
+      if (/^https:\/\//.test(c.avatarUrl ?? '')) item.prepend(el('img', { src: c.avatarUrl, alt: '', width: 72, height: 72, loading: 'lazy' }));
       if (/^#[0-9a-f]{6}$/i.test(c.color ?? '')) item.style.setProperty('--c', c.color);
       if (c.bio) item.append(el('p', { className: 'muted', textContent: c.bio }));
       for (const link of c.links ?? []) {

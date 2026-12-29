@@ -1,6 +1,7 @@
 {
   "microsoftClientId": "",
   "spotifyClientId": "",
-  "backendUrl": "http://127.0.0.1:8787",
-  "githubRepo": ""
+  "backendUrl": "",
+  "githubRepo": "",
+  "creatorList": "https://crafterluis2012-pixel.github.io/nachtfalk-client/creators.json"
 }

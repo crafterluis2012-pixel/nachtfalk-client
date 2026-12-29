@@ -11,6 +11,7 @@ import { resolveInput } from '../src/main/address';
 import { Bridge } from '../src/main/bridge';
 import { cleanSettings, newProfile, ProfileStore } from '../src/main/config';
 import { addLocalFiles, listContent, removeContent, toggleContent } from '../src/main/content';
+import { Creators } from '../src/main/creators';
 import { applyOptions } from '../src/main/game';
 import { downloadAll, HttpError } from '../src/main/net';
 import { authorize } from '../src/main/oauth';
@@ -240,9 +241,24 @@ describe('Netzwerk', () => {
     await expect(start(async (auth) => { await fetch(`${auth.searchParams.get('redirect_uri')}?error=access_denied&state=${auth.searchParams.get('state')}`); })).rejects.toThrow(/abgebrochen/);
   });
 
+  it('löst Codes ohne Creator-Server über die feste Liste ein', async () => {
+    const list = readFileSync(new URL('../../website/creators.json', import.meta.url), 'utf8');
+    const server = createServer((_req, res) => { res.setHeader('Content-Type', 'application/json'); res.end(list); });
+    await new Promise<void>((r) => { server.listen(0, '127.0.0.1', r); });
+    const creators = new Creators(() => '', () => `http://127.0.0.1:${(server.address() as AddressInfo).port}/creators.json`);
+    expect(await creators.badges('ich', ['du'])).toEqual({});
+    expect(await creators.redeem('nixda')).toMatchObject({ valid: false });
+    expect(await creators.redeem(' smiley ')).toMatchObject({ valid: true, creator: { name: 'Smiley' } });
+    expect(creators.state.code).toBe('SMILEY');
+    expect(await creators.badges('ich', ['du'])).toEqual({ ich: 'SMILEY' });
+    await creators.clear();
+    expect(await creators.badges('ich', [])).toEqual({});
+    server.close();
+  });
+
   it('schützt die Verbindung zur Mod', async () => {
     const played: string[] = [];
-    const bridge = new Bridge({ state: () => ({ sounds: [] }), playSound: (id) => { played.push(id); return id === 'da'; }, stopSounds: () => undefined, spotify: async () => { throw new Error('Kein aktives Gerät'); }, openBrowser: () => undefined });
+    const bridge = new Bridge({ state: () => ({ sounds: [] }), playSound: (id) => { played.push(id); return id === 'da'; }, stopSounds: () => undefined, spotify: async () => { throw new Error('Kein aktives Gerät'); }, openBrowser: () => undefined, badges: async (self, players) => ({ [self]: 'SMILEY', count: String(players.length) }) });
     await bridge.start();
     bridge.writeFile(dir);
     const { port, token } = JSON.parse(readFileSync(join(dir, 'config', 'nachtfalk-bridge.json'), 'utf8')) as { port: number; token: string };
@@ -256,6 +272,11 @@ describe('Netzwerk', () => {
     expect(failed.status).toBe(502);
     expect(await failed.json()).toEqual({ error: 'Kein aktives Gerät' });
     expect(played).toEqual(['da', 'weg']);
+    const id = '00000001-0000-0002-0000-000300000004';
+    const ask = (body: string): Promise<Response> => fetch(`http://127.0.0.1:${port}/badges`, { method: 'POST', headers: { Authorization: `Bearer ${token}` }, body });
+    expect(await (await ask(JSON.stringify({ self: id, players: [id, 'kaputt'] }))).json()).toEqual({ badges: { [id]: 'SMILEY', count: '1' } });
+    expect((await ask('{"self":"x"}')).status).toBe(400);
+    expect((await ask('x'.repeat(20_000))).status).toBe(502);
     bridge.stop();
   });
 });

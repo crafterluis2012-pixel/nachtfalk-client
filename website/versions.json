@@ -1,0 +1,16 @@
+[
+  {
+    "version": "1.0.0",
+    "minecraft": "Ingame-Mod für 26.4.1, Launcher für alle Versionen von Mojang",
+    "changes": [
+      "Läuft auf Windows, Linux und macOS",
+      "Launcher mit Profilen, Fabric und passendem Java für jede Minecraft-Version",
+      "Ingame-Mod mit eigenem Hauptmenü, HUD-Editor, Soundboard und einer Leiste auf der Taste Ö",
+      "Mods, Ressourcenpakete und Shader von Modrinth, dazu ein Leistungspaket mit sechs freien Mods",
+      "Soundboard mit Kategorien, Hotkeys und zweitem Ausgabegerät",
+      "Spotify-Steuerung über die offizielle Schnittstelle",
+      "Eingebauter Browser mit Tabs",
+      "Creator-Codes mit eigenem Backend und Admin-Bereich"
+    ]
+  }
+]

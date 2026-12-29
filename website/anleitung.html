@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Nachtfalk Client: Anleitung für Windows, Linux und macOS</title>
+<meta name="description" content="Nachtfalk Client installieren, anmelden, Mods einrichten und häufige Probleme lösen.">
+<meta name="author" content="Hypes">
+<meta name="theme-color" content="#0d1412">
+<link rel="icon" href="assets/icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#inhalt">Zum Inhalt</a>
+<header class="top"><div class="wrap">
+  <a class="brand" href="index.html"><img src="assets/logo.svg" alt="" width="36" height="36">Nachtfalk Client</a>
+  <nav aria-label="Hauptmenü">
+    <a href="index.html#funktionen">Funktionen</a><a href="index.html#download">Download</a><a href="index.html#versionen">Versionen</a><a href="anleitung.html" aria-current="page">Anleitung</a><a href="index.html#creator">Creator</a><a href="index.html#hilfe">Hilfe</a>
+  </nav>
+</div></header>
+
+<main id="inhalt" class="wrap guide">
+  <h1>Anleitung</h1>
+  <p>Vom Download bis zum ersten Spiel, für Windows, Linux und macOS.</p>
+
+  <h2 id="installieren">Installieren</h2>
+  <p>Lade den Client nur von der <a href="index.html#download">Startseite</a> oder aus dem verlinkten GitHub-Projekt. Er ist nicht kostenpflichtig signiert, darum fragt jedes System beim ersten Start nach. Vergleiche vorher die Prüfsumme mit der auf der GitHub-Seite der Version.</p>
+
+  <h3 id="windows">Windows</h3>
+  <ol>
+    <li>Öffne die Datei <code>Nachtfalk-Client-Setup</code>.</li>
+    <li>Zeigt Windows „Der Computer wurde durch Windows geschützt“, klicke auf „Weitere Informationen“ und „Trotzdem ausführen“.</li>
+  </ol>
+
+  <h3 id="linux">Linux</h3>
+  <ol>
+    <li>Mach das AppImage ausführbar: Rechtsklick, „Eigenschaften“, „Als Programm ausführen“. Im Terminal: <code>chmod +x Nachtfalk-Client-*.AppImage</code></li>
+    <li>Starte es per Doppelklick. Passiert nichts, fehlt meist FUSE. Dann entpacke stattdessen das <code>tar.gz</code>-Archiv und starte darin <code>nachtfalk-client</code>.</li>
+  </ol>
+
+  <h3 id="macos">macOS</h3>
+  <ol>
+    <li>Lade die Datei für deinen Mac: <code>arm64</code> für Apple-Chips, <code>x64</code> für Intel. Zieh die App in den Ordner „Programme“.</li>
+    <li>Öffne sie einmal. macOS blockiert den ersten Start.</li>
+    <li>Öffne „Systemeinstellungen“, „Datenschutz &amp; Sicherheit“ und klicke unten auf „Dennoch öffnen“.</li>
+  </ol>
+
+  <h3 id="ios">iPhone und iPad</h3>
+  <p>Dort läuft der Client nicht, weil es Minecraft: Java Edition für iOS nicht gibt.</p>
+
+  <h2>Spielen</h2>
+  <ol>
+    <li>Starte Nachtfalk. Ein Profil mit der neuesten Minecraft-Version ist schon angelegt.</li>
+    <li>Klicke auf „Spielen“. Wenn dieser Client eine freigeschaltete Microsoft-Anmeldung hat, meldest du dich im Browser an und das Spiel startet direkt. Andernfalls öffnet sich der offizielle Minecraft Launcher, in dem du das Profil „Nachtfalk“ auswählst.</li>
+  </ol>
+
+  <h2>Im Spiel</h2>
+  <dl>
+    <dt><kbd>Ö</kbd></dt><dd>Öffnet und schließt die Leiste am unteren Rand. Dort schaltest du Anzeigen wie FPS und Tasten um, öffnest Browser und Soundboard und steuerst die Musik. Der Browser erscheint im Launcher-Fenster vor dem Spiel. In Chat und Textfeldern reagiert die Taste nicht.</dd>
+    <dt><kbd>Umschalt rechts</kbd></dt><dd>Öffnet den HUD-Editor. Zieh die Anzeigen an ihren Platz, die Änderung landet auch im Launcher.</dd>
+    <dt><kbd>G</kbd></dt><dd>Öffnet das Soundboard. Dafür muss der Launcher weiterlaufen, denn er spielt die Klänge ab.</dd>
+    <dt>Tasten ändern</dt><dd>Alle drei Tasten findest du in Minecraft unter „Optionen“, „Steuerung“, „Tastenbelegung“.</dd>
+  </dl>
+
+  <h2>Sounds im Voice-Chat</h2>
+  <p>Damit andere deine Sounds hören, brauchst du ein virtuelles Audiokabel, zum Beispiel VB-CABLE für Windows oder BlackHole für macOS. Unter Linux legst du mit PipeWire oder PulseAudio ein virtuelles Gerät an.</p>
+  <ol>
+    <li>Installiere das virtuelle Audiokabel.</li>
+    <li>Wähle in Nachtfalk unter „Optionen“, „Soundboard“ das Kabel als „Zusätzliches Gerät“.</li>
+    <li>Wähle im Voice-Chat das Kabel als Mikrofon. Deine eigene Stimme musst du in den Soundeinstellungen des Systems zusätzlich auf das Kabel legen.</li>
+  </ol>
+  <p>Spiele nur Klänge, die du verwenden darfst, und halte dich an die Regeln des Servers.</p>
+
+  <h2 id="fragen">Häufige Fragen</h2>
+  <dl>
+    <dt>Heißt es Nachtfalk oder Nachtfalt?</dt><dd>Nachtfalk, wie der Vogel. Wer nach „Nachtfaltclient“, „Nachtfalkclient“ oder „Nachtfalk Client“ sucht, ist hier richtig.</dd>
+    <dt>Wo ist das HUD?</dt><dd>Die Ingame-Mod gibt es nur für die Minecraft-Versionen, die in der <a href="index.html#versionen">Versionsliste</a> stehen. Das Profil muss außerdem Fabric verwenden.</dd>
+    <dt>Das Spiel stürzt beim Start ab.</dt><dd>Schalte zuletzt hinzugefügte Mods unter „Mods“ ab und starte neu. Hilft das nicht, lege ein frisches Profil an.</dd>
+    <dt>Die Microsoft-Anmeldung meldet, dass die App nicht freigeschaltet ist.</dt><dd>Mojang prüft jede neue Launcher-App einzeln. Bis zur Freischaltung spielst du über den offiziellen Launcher.</dd>
+    <dt>Spotify zeigt den Titel, lässt sich aber nicht steuern.</dt><dd>Spotify erlaubt das Steuern nur mit Premium. Außerdem muss Spotify auf einem Gerät geöffnet sein.</dd>
+    <dt>Google meldet mich im eingebauten Browser nicht an.</dt><dd>Google sperrt Anmeldungen in eingebetteten Browsern. Nutze den Knopf „Im Systembrowser öffnen“.</dd>
+    <dt>Kann ich ohne gekauftes Minecraft spielen?</dt><dd>Nein. Nachtfalk prüft die Lizenz und hat keinen Offline-Modus.</dd>
+    <dt>Wie werde ich Nachtfalk wieder los?</dt><dd>Windows: Einstellungen, „Apps“. Linux: Datei löschen. macOS: App in den Papierkorb ziehen. Profile und Welten bleiben erhalten. Den Ordner dafür zeigt der Launcher unter „Optionen“, „Minecraft“, „Datenordner“.</dd>
+  </dl>
+</main>
+
+<footer><div class="wrap">
+  <p>Kein offizielles Minecraft-Produkt. Nicht von Mojang oder Microsoft genehmigt oder mit ihnen verbunden.</p>
+  <p>Nachtfalk Client ist ein Projekt von Hypes und steht unter der MIT-Lizenz.</p>
+</div></footer>
+</body>
+</html>

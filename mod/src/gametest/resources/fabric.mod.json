@@ -1,0 +1,8 @@
+{
+	"schemaVersion": 1,
+	"id": "nachtfalk-test",
+	"version": "1.0.0",
+	"name": "Nachtfalk Tests",
+	"environment": "*",
+	"entrypoints": { "fabric-client-gametest": ["de.nachtfalk.test.NachtfalkGameTest"] }
+}

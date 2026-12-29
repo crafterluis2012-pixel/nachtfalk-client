@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; connect-src 'self' https: http://127.0.0.1:8787; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Nachtfalk Client von Hypes: Minecraft-Launcher für Windows, Linux und macOS</title>
+<meta name="description" content="Nachtfalk Client von Hypes ist ein kostenloser, quelloffener Launcher für Minecraft: Java Edition auf Windows, Linux und macOS. Mit Profilen, Mods, HUD-Editor, Soundboard, Spotify und Browser.">
+<meta property="og:title" content="Nachtfalk Client von Hypes">
+<meta property="og:description" content="Kostenloser Minecraft-Launcher mit Mods, HUD, Soundboard und Browser für Windows, Linux und macOS.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="de_DE">
+<meta name="author" content="Hypes">
+<meta name="theme-color" content="#0d1412">
+<link rel="icon" href="assets/icon.png">
+<link rel="stylesheet" href="style.css">
+<script src="config.js" defer></script>
+<script src="site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#inhalt">Zum Inhalt</a>
+<header class="top"><div class="wrap">
+  <a class="brand" href="index.html"><img src="assets/logo.svg" alt="" width="36" height="36">Nachtfalk Client</a>
+  <nav aria-label="Hauptmenü">
+    <a href="#funktionen">Funktionen</a><a href="#download">Download</a><a href="#versionen">Versionen</a><a href="anleitung.html">Anleitung</a><a href="#creator">Creator</a><a href="#hilfe">Hilfe</a>
+  </nav>
+</div></header>
+
+<main id="inhalt">
+<div class="hero"><div class="wrap">
+  <h1>Nachtfalk <span>Client</span></h1>
+  <p>Ein Launcher und eine Mod für Minecraft: Java Edition. Mods, HUD, Soundboard, Musik und Browser liegen in einem Programm.</p>
+  <div class="actions"><a class="btn" data-download href="#download">Herunterladen</a><a class="btn plain" href="anleitung.html">Anleitung lesen</a></div>
+  <p class="note">Gemacht von Hypes. Für Windows, Linux und macOS. Kostenlos und quelloffen. Du brauchst eine eigene Minecraft-Lizenz.</p>
+  <figure><img src="assets/bilder/start.png" width="1280" height="800" alt="Startseite des Launchers mit Profilauswahl und großem Spielen-Knopf vor einer Blocklandschaft in der Dämmerung"></figure>
+</div></div>
+
+<section id="funktionen"><div class="wrap">
+  <h2>So sieht der Client aus</h2>
+  <p class="muted">Alle Bilder sind Aufnahmen aus dem laufenden Programm und dem laufenden Spiel.</p>
+  <div class="look" data-look>
+    <div role="tablist" aria-label="Funktionen" aria-orientation="vertical">
+      <button role="tab" id="t-hud" aria-controls="look-panel" aria-selected="true" data-src="hud.png" data-size="1280x800" data-alt="HUD-Editor im Launcher mit Vorschau und Schaltern für jede Anzeige"><b>HUD nach Maß</b><span>FPS, Ping, Koordinaten, Tasten und mehr. Zieh jede Anzeige dorthin, wo du sie haben willst.</span></button>
+      <button role="tab" id="t-spiel" aria-controls="look-panel" aria-selected="false" tabindex="-1" data-src="spiel-leiste.png" data-size="854x480" data-alt="Minecraft-Welt mit HUD und der Leiste am unteren Rand: Schalter für Anzeigen, darunter Browser, Sounds und Musik"><b>Leiste im Spiel</b><span>Mit der Taste Ö schaltest du Anzeigen um und öffnest Browser oder Soundboard. Beim Schreiben im Chat bleibt sie zu.</span></button>
+      <button role="tab" id="t-mods" aria-controls="look-panel" aria-selected="false" tabindex="-1" data-src="mods.png" data-size="1280x800" data-alt="Mod-Suche mit Treffern von Modrinth und Knöpfen zum Installieren"><b>Mods und Pakete</b><span>Suche auf Modrinth. Abhängigkeiten kommen automatisch mit.</span></button>
+      <button role="tab" id="t-sounds" aria-controls="look-panel" aria-selected="false" tabindex="-1" data-src="soundboard.png" data-size="1280x800" data-alt="Soundboard mit Kategorien, Lautstärkeregler und einem laufenden Sound"><b>Soundboard</b><span>Eigene Klänge mit Kategorien und Hotkeys, auf Wunsch über ein zweites Ausgabegerät.</span></button>
+      <button role="tab" id="t-design" aria-controls="look-panel" aria-selected="false" tabindex="-1" data-src="design.png" data-size="1280x800" data-alt="Design-Einstellungen mit Akzentfarben, Hintergrund und eigenem Logo"><b>Dein Design</b><span>Akzentfarbe, Hintergrund und Logo wählst du selbst.</span></button>
+    </div>
+    <figure id="look-panel" role="tabpanel" aria-labelledby="t-hud"><img src="assets/bilder/hud.png" width="1280" height="800" alt="HUD-Editor im Launcher mit Vorschau und Schaltern für jede Anzeige"></figure>
+  </div>
+
+  <dl class="facts">
+    <div><dt>Profile</dt><dd>Jedes Profil hat eine eigene Minecraft-Version, eigene Mods, Welten, Speicher und Grafikwerte. Das passende Java lädt der Launcher von Mojang.</dd></div>
+    <div><dt>Leistung</dt><dd>Ein Klick installiert sechs freie Mods, darunter Sodium und Lithium. Speicher, Speicherbereinigung und Sichtweite stellst du pro Profil ein.</dd></div>
+    <div><dt>Microsoft-Anmeldung</dt><dd>Du meldest dich bei Microsoft im eigenen Browser an. Der Client sieht dein Passwort nie und prüft, ob dein Konto Minecraft besitzt.</dd></div>
+    <div><dt>Spotify</dt><dd>Zeigt den laufenden Titel und steuert die Wiedergabe über die offizielle Schnittstelle. Steuern geht nur mit Spotify Premium, das gibt Spotify so vor.</dd></div>
+    <div><dt>Browser</dt><dd>Tabs, Adressleiste und Suche im selben Fenster. Webseiten laufen abgeschottet vom Client.</dd></div>
+  </dl>
+</div></section>
+
+<section id="download"><div class="wrap">
+  <h2>Download</h2>
+  <p class="muted" data-release-info>Die neueste Version wird gesucht …</p>
+  <ul class="systems">
+    <li data-system="windows"><h3>Windows</h3><p>Windows 10 oder 11 mit 64 Bit. Windows warnt beim ersten Start, weil das Setup nicht signiert ist.</p><div class="files" data-files><span class="muted">Noch nicht verfügbar</span></div></li>
+    <li data-system="linux"><h3>Linux</h3><p>Für gängige Distributionen mit 64 Bit (x86). Das AppImage läuft ohne Installation, das Archiv auch ohne FUSE.</p><div class="files" data-files><span class="muted">Noch nicht verfügbar</span></div></li>
+    <li data-system="mac"><h3>macOS</h3><p>Für Macs mit Apple-Chip oder Intel. Beim ersten Start musst du die App in den Systemeinstellungen freigeben.</p><div class="files" data-files><span class="muted">Noch nicht verfügbar</span></div></li>
+    <li><h3>iPhone und iPad</h3><p>Geht nicht: Minecraft: Java Edition gibt es für iOS nicht, und der Client braucht sie. Auf dem iPhone läuft nur Minecraft aus dem App Store, ohne Nachtfalk.</p></li>
+  </ul>
+  <p class="muted">Auf jedem System brauchst du Minecraft: Java Edition auf deinem Microsoft-Konto, mindestens 8 GB Arbeitsspeicher und etwa 2 GB freien Speicherplatz. Die <a href="anleitung.html#installieren">Anleitung</a> zeigt den ersten Start für jedes System.</p>
+</div></section>
+
+<section id="versionen"><div class="wrap">
+  <h2>Versionen und Änderungen</h2>
+  <div data-versions><noscript><p>Die Versionsliste braucht JavaScript.</p></noscript></div>
+</div></section>
+
+<section id="creator"><div class="wrap">
+  <h2>Creator unterstützen</h2>
+  <p>Creator bekommen einen eigenen Code. Trag ihn im Launcher unter „Creator“ ein, dann zählt deine Unterstützung für diese Person. Ein Code kostet nichts und fragt keine persönlichen Daten ab.</p>
+  <p class="muted" data-creators-info>Du möchtest einen eigenen Code? Melde dich über einen der Kontaktwege unten.</p>
+  <ul class="creators" data-creators hidden></ul>
+</div></section>
+
+<section id="hilfe"><div class="wrap">
+  <h2>Hilfe und Kontakt</h2>
+  <p>Die häufigsten Fragen beantwortet die <a href="anleitung.html#fragen">Anleitung</a>. Wenn etwas nicht läuft, hilft das Protokoll: Du findest es auf der Startseite des Launchers unter „Protokoll“. Zugangsdaten stehen nicht darin.</p>
+  <p data-contact class="muted">Für dieses Projekt ist noch kein Kontaktweg eingetragen.</p>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <p>Kein offizielles Minecraft-Produkt. Nicht von Mojang oder Microsoft genehmigt oder mit ihnen verbunden. Auch mit Spotify, Google und Modrinth besteht keine Verbindung.</p>
+  <p>Nachtfalk Client ist ein Projekt von Hypes und steht unter der MIT-Lizenz.</p>
+</div></footer>
+</body>
+</html>

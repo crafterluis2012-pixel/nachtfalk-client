@@ -1,0 +1,7 @@
+{
+  "name": "nachtfalk-creators",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-12-01",
+  // Die database_id gibt der Befehl "npx wrangler d1 create nachtfalk-creators" aus.
+  "d1_databases": [{ "binding": "DB", "database_name": "nachtfalk-creators", "database_id": "HIER-DATABASE-ID-EINTRAGEN" }]
+}

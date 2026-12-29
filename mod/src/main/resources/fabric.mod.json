@@ -1,0 +1,13 @@
+{
+	"schemaVersion": 1,
+	"id": "nachtfalk",
+	"version": "${version}",
+	"name": "Nachtfalk",
+	"description": "HUD, Hauptmenü, Soundboard und Spotify-Steuerung für den Nachtfalk Client.",
+	"authors": ["Nachtfalk"],
+	"license": "MIT",
+	"icon": "assets/nachtfalk/icon.png",
+	"environment": "client",
+	"entrypoints": { "client": ["de.nachtfalk.client.NachtfalkClient"] },
+	"depends": { "fabricloader": ">=0.20.1", "minecraft": "~26.4", "java": ">=25", "fabric-api": "*" }
+}

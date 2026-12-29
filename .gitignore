@@ -1,0 +1,12 @@
+node_modules/
+dist/
+release/
+.tools/
+.wrangler/
+.dev.vars
+.env
+*.sqlite
+*.sqlite-*
+mod/.gradle/
+mod/build/
+mod/run/

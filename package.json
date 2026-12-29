@@ -1,0 +1,20 @@
+{
+  "name": "nachtfalk",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Nachtfalk Client: Launcher, Ingame-Mod, Creator-Backend und Website",
+  "license": "MIT",
+  "workspaces": ["launcher", "backend"],
+  "scripts": {
+    "dev": "npm run dev -w launcher",
+    "start": "npm run start -w launcher",
+    "backend": "npm run start -w backend",
+    "website": "node scripts/serve-website.mjs",
+    "test": "npm test -w launcher && npm test -w backend",
+    "typecheck": "npm run typecheck -w launcher && npm run typecheck -w backend",
+    "build": "npm run build -w launcher",
+    "dist": "npm run dist -w launcher",
+    "dist:linux": "npm run dist:linux -w launcher",
+    "dist:mac": "npm run dist:mac -w launcher"
+  }
+}
